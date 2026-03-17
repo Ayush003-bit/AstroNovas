@@ -18,20 +18,24 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+
 });
 
 const jost = Jost ({
+      
+     variable: "--font-jost-sans",
     subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 })
 
 const cinzel = Cinzel ({
+     variable: "--font-cinzel-sans",
     subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 })
 
 const poppins = Poppins ({
-
+     variable: "--font-Poppins-sans",
    subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 
@@ -53,7 +57,7 @@ export default function RootLayout({
     <html lang="en">
       <body
       
-        className={cinzel.className }
+        className={`${jost.variable} ${cinzel.variable} ${poppins.variable}`}
       >
         <Navbar/>
           <div className="overflow-hidden w-[100vw]">

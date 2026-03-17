@@ -4,6 +4,7 @@
 @import "tailwindcss";
 
 
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -14,6 +15,9 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jost-sans);
+  --font-sans: var(--font-cinzel-sans);
+  --font-sans: var(--font-poppins-sans);
   
 }
 
