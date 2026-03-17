@@ -1,5 +1,5 @@
 
-  "use client"
+   "use client"
 
 import { useState, useMemo, ReactNode } from "react"
 import Image from "next/image"
@@ -41,7 +41,7 @@ const COURSES: Course[] = [
 ]
 
 const MENTORS = [...new Set(COURSES.map((c) => c.mentor))]
-const CATEGORIES = ["Web Development","App Development","Marketing","Designing","Business","AI/ML"]
+const CATEGORIES = ["Web Development", "App Development", "Marketing", "Designing", "Business", "AI/ML"]
 
 function FilterSection({
   title,
@@ -63,9 +63,8 @@ function FilterSection({
         {title}
 
         <ChevronDown
-          className={`w-4 h-4 transition-transform ${
-            expanded ? "rotate-180" : ""
-          }`}
+          className={`w-4 h-4 transition-transform ${expanded ? "rotate-180" : ""
+            }`}
         />
       </button>
 
@@ -103,9 +102,8 @@ function CourseCard({ course }: { course: Course }) {
             {[...Array(5)].map((_, i) => (
               <Star
                 key={i}
-                className={`w-4 h-4 ${
-                  i < Math.floor(course.rating) ? "fill-current" : ""
-                }`}
+                className={`w-4 h-4 ${i < Math.floor(course.rating) ? "fill-current" : ""
+                  }`}
               />
             ))}
 
@@ -131,16 +129,21 @@ function CourseCard({ course }: { course: Course }) {
         <div className="mt-auto pt-4 border-t flex justify-between">
 
           <div>
-            <span className="text-xl font-bold">
-              {course.price === 0 ? "Free" : `₹${course.price}`}
-            </span>
+  <span className="text-xl font-bold">
+    {course.price === 0
+      ? "Free"
+      : `₹${course.price.toLocaleString()}`
+    }
+  </span>
 
-            {course.price > 0 && (
-              <div className="text-sm text-gray-400 line-through">
-                ₹{course.originalPrice}
-              </div>
-            )}
-          </div>
+  {course.price > 0 && (
+    <div className="text-sm text-gray-900 line-through">
+      ₹{course.originalPrice}
+    </div>
+  )}
+</div>
+
+          
 
           <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
             Enroll
@@ -203,7 +206,7 @@ export default function Page() {
 
           <div className="hidden md:block relative">
 
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-900" />
 
             <input
               placeholder="Search courses..."
@@ -233,7 +236,7 @@ export default function Page() {
           <FilterSection title="Categories">
 
             {CATEGORIES.map((cat) => (
-              <label key={cat} className="flex gap-2 text-sm">
+              <label key={cat} className="flex gap-2 text-sm text-gray-700">
 
                 <input
                   type="checkbox"
@@ -258,12 +261,12 @@ export default function Page() {
 
           <div className="flex justify-between mb-8">
 
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-2xl text-gray-700 font-bold">
               Featured Courses ({filteredCourses.length})
             </h1>
 
             <select
-              className="border rounded-xl px-3 py-2"
+              className="border text-gray-700 rounded-xl px-3 py-2"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
@@ -273,7 +276,7 @@ export default function Page() {
 
           </div>
 
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 text-gray-700">
 
             {filteredCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
