@@ -2,9 +2,10 @@
 import { Jost } from "next/font/google";
 import { Poppins } from "next/font/google";
 import { Cinzel } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "./globals.css"; 
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -23,19 +24,25 @@ const geistMono = Geist_Mono({
 
 const jost = Jost ({
       
-     variable: "--font-jost-sans",
+     variable: "--font-jost",
     subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 })
 
 const cinzel = Cinzel ({
-     variable: "--font-cinzel-sans",
+     variable: "--font-cinzel",
+    subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+})
+
+const montserrat = Montserrat ({
+       variable: "--font-montserrat",
     subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 })
 
 const poppins = Poppins ({
-     variable: "--font-Poppins-sans",
+     variable: "--font-poppins",
    subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 
@@ -57,14 +64,13 @@ export default function RootLayout({
     <html lang="en">
       <body
       
-        className={`${jost.variable} ${cinzel.variable} ${poppins.variable}`}
+        className={`${jost.variable} ${cinzel.variable} ${poppins.variable} ${montserrat.variable}`}
       >
         <Navbar/>
           <div className="overflow-hidden w-[100vw]">
                  {children}
           </div>
-        
-       {/* <Footer/> */}
+        <Footer/> 
       </body>
     </html>
   );
