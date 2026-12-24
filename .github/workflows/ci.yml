@@ -21,4 +21,18 @@
       - name: checkout the code
         uses: actions/checkout@v7
         
+      - name: setup nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: AstroNovas\package-lock.json
+
+      - name: Install linters
+        run: npm Install
+
+      - name: Run linters
+        run: npm run lint
+ 
+        
 
