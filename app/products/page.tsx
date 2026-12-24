@@ -1,19 +1,21 @@
 
-  "use client";
-import React, { useState, useMemo } from 'react';
 
-// --- Assets (Keeping your imports) ---
-import Birthstone from "@/public/ProductsImg/Stones/BithStone.png"
-import Healing from "@/public/ProductsImg/Stones/Healing-crystals.png"
-import Rudraksha from "@/public/ProductsImg/Stones/Rudraksha.png"
-import Gemstone from "@/public/ProductsImg/Stones/Gemstone-rings-pendants.png"
-const Navratna = { src: "/ProductsImg/Stones/Navratna.png" };
-
-import { 
-  ShoppingBag, Star, Heart, ChevronRight, ArrowLeft, Check, 
-  Search, X, Share2, ShieldCheck, Truck, RotateCcw, Plus, 
-  Minus, SlidersHorizontal, Calendar, Sparkles 
+ "use client";
+import React, { useMemo, useState } from 'react';
+import type { ChangeEvent, FC, KeyboardEvent, MouseEvent } from 'react';
+import {
+  ShoppingBag, Star, Heart, ArrowLeft, Check,
+  Search, X, Plus, Minus, SlidersHorizontal, Calendar, Sparkles
 } from 'lucide-react';
+
+
+// Files inside /public should be referenced by URL, not imported.
+const Birthstone = "/ProductsImg/Stones/BithStone.png";
+const Healing = "/ProductsImg/Stones/Healing-crystals.png";
+const Rudraksha = "/ProductsImg/Stones/Rudraksha.png";
+const Gemstone = "/ProductsImg/Stones/Gemstone-rings-pendants.png";
+const Navratna = "/ProductsImg/Stones/Navratna.png";
+
 
 // --- Types ---
 interface Product {
@@ -26,7 +28,7 @@ interface Product {
   reviews: number;
   discount?: string;
   description: string;
-  image: { src: string };
+  image: string;
   details: string[];
   stock: number;
   createdAt: string;
@@ -47,20 +49,34 @@ const PRODUCTS: Product[] = [
 
 // --- Styled Sub-Components ---
 
-const ProductCard: React.FC<{ 
+const ProductCard: FC<{ 
   product: Product; 
   onView: (p: Product) => void; 
-  onAdd: (p: Product) => void 
-}> = ({ product, onView, onAdd }) => {
+  onAdd: (p: Product) => void;
+  wishlist: number[];
+  onWishlist: (id: number) => void;
+}> = ({ product, onView, onAdd, wishlist, onWishlist }) => {
   return (
-    <div className="group relative flex flex-col rounded-[2.5rem] overflow-hidden border border-purple-500/20 bg-gradient-to-b from-purple-900/40 to-[#1e1130] backdrop-blur-md transition-all duration-500 hover:border-purple-400/50 hover:shadow-[0_0_30px_rgba(168,85,247,0.2)]">
+    <div className="group relative flex flex-col rounded-[2.5rem] overflow-hidden border border-purple-500/20 bg-linear-to-b from-purple-900/40 to-[#1e1130] backdrop-blur-md transition-all duration-500 hover:border-purple-400/50 hover:shadow-[0_0_30px_rgba(168,85,247,0.2)]">
       
       {/* Image Section */}
-      <div className="relative aspect-[4/5] overflow-hidden cursor-pointer" onClick={() => onView(product)}>
-        <img 
-          src={product.image.src} 
+      <div
+        className="relative aspect-[4/5] overflow-hidden cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-label={`View ${product.name} details`}
+        onClick={() => onView(product)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onView(product);
+          }
+        }}
+      >
+        <img
+          src={product.image}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
         
         {/* Overlays */}
@@ -77,12 +93,19 @@ const ProductCard: React.FC<{
           )}
         </div>
 
-        <button className="absolute top-5 right-5 p-3 bg-white/10 backdrop-blur-xl rounded-full text-white hover:bg-fuchsia-500 hover:scale-110 transition-all border border-white/20">
-          <Heart size={18} />
+        <button
+          type="button"
+          aria-label={wishlist.includes(product.id) ? "Remove from wishlist" : "Add to wishlist"}
+          aria-pressed={wishlist.includes(product.id)}
+          onClick={(e) => { e.stopPropagation(); onWishlist(product.id); }}
+          className="absolute top-5 right-5 p-3 bg-white/10 backdrop-blur-xl rounded-full text-white hover:bg-fuchsia-500 hover:scale-110 transition-all border border-white/20"
+        >
+          <Heart size={18} fill={wishlist.includes(product.id) ? "currentColor" : "none"} />
         </button>
         
         <div className="absolute inset-x-6 bottom-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-          <button 
+          <button
+            type="button"
             onClick={(e) => { e.stopPropagation(); onAdd(product); }}
             className="w-full bg-white text-purple-950 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl hover:bg-fuchsia-50 transition-colors cursor-pointer"
           >
@@ -124,6 +147,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [wishlist, setWishlist] = useState<number[]>([]);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
@@ -136,30 +160,58 @@ export default function App() {
     const result = PRODUCTS.filter(p => {
       const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
       const matchesPrice = p.price <= priceRange;
-      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const normalizedQuery = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        normalizedQuery.length === 0 ||
+        [p.name, p.category, p.description, ...p.details]
+          .some(value => value.toLowerCase().includes(normalizedQuery));
       return matchesCategory && matchesPrice && matchesSearch;
     });
 
-    result.sort((a, b) => {
+    return result.sort((a, b) => {
       const dateA = new Date(a.createdAt).getTime();
       const dateB = new Date(b.createdAt).getTime();
       return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
     });
-
-    return result;
   }, [activeCategory, priceRange, searchQuery, sortBy]);
 
   const addToCart = (product: Product, qty: number = 1) => {
+    if (product.stock < 1 || qty < 1) return;
+
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id);
-      if (existing) return prev.map(item => item.id === product.id ? { ...item, qty: item.qty + qty } : item);
-      return [...prev, { ...product, qty }];
+      if (existing) {
+        return prev.map(item =>
+          item.id === product.id
+            ? { ...item, qty: Math.min(item.stock, item.qty + qty) }
+            : item
+        );
+      }
+      return [...prev, { ...product, qty: Math.min(product.stock, qty) }];
     });
     setIsCartOpen(true);
   };
 
   const removeFromCart = (id: number) => {
     setCart(prev => prev.filter(item => item.id !== id));
+  };
+
+  const updateCartQuantity = (id: number, change: number) => {
+    setCart(prev =>
+      prev
+        .map(item => {
+          if (item.id !== id) return item;
+          const nextQty = Math.min(item.stock, item.qty + change);
+          return { ...item, qty: nextQty };
+        })
+        .filter(item => item.qty > 0)
+    );
+  };
+
+  const toggleWishlist = (id: number) => {
+    setWishlist(prev =>
+      prev.includes(id) ? prev.filter(itemId => itemId !== id) : [...prev, id]
+    );
   };
 
   return (
@@ -250,7 +302,7 @@ export default function App() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center bg-white/5 border border-white/10 rounded-2xl px-5 py-4 min-w-70 focus-within:border-fuchsia-500/50 transition-all backdrop-blur-xl">
+                    <div className="flex items-center bg-white/5 border border-white/10 rounded-2xl px-5 py-4 min-w-[17.5rem] focus-within:border-fuchsia-500/50 transition-all backdrop-blur-xl">
                       <Search size={20} className="text-white" />
                       <input 
                         type="text" placeholder="Search the vault..." 
@@ -284,6 +336,8 @@ export default function App() {
                       product={product} 
                       onView={(p) => { setSelectedProduct(p); setView('detail'); window.scrollTo(0,0); }}
                       onAdd={addToCart}
+                      wishlist={wishlist}
+                      onWishlist={toggleWishlist}
                     />
                   ))}
                 </div>
@@ -312,7 +366,7 @@ export default function App() {
                 <div className="relative group">
                     <div className="absolute -inset-4 bg-fuchsia-500/20 blur-3xl rounded-full opacity-50 group-hover:opacity-100 transition-opacity"></div>
                     <div className="relative aspect-square rounded-[4rem] overflow-hidden border border-white/10 shadow-2xl">
-                        <img src={selectedProduct.image.src} alt={selectedProduct.name} className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-1000" />
+                        <img src={selectedProduct.image} alt={selectedProduct.name} className="absolute inset-0 h-full w-full object-cover scale-105 group-hover:scale-100 transition-transform duration-1000" />
                     </div>
                 </div>
 
@@ -333,7 +387,7 @@ export default function App() {
                     {selectedProduct.oldPrice && <span className="text-xl text-white line-through">${selectedProduct.oldPrice}</span>}
                   </div>
 
-                  <p className="text-md text-purple-200/60 leading-relaxed mb-12 font-light">
+                  <p className="text-base text-purple-200/60 leading-relaxed mb-12 font-light">
                     {selectedProduct.description}
                   </p>
 
@@ -347,14 +401,20 @@ export default function App() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-6">
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => addToCart(selectedProduct)}
-                      className="flex-2 bg-linear-to-r from-fuchsia-600 to-purple-600 text-white py-4 px-8 rounded-4xl font-black text-sm uppercase tracking-[0.2em] shadow-[0_10px_40px_rgba(192,38,211,0.3)] hover:scale-[1.02] transition-all active:scale-95 flex items-center justify-center gap-4 cursor-pointer"
+                      className="flex-[2] bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white py-4 px-8 rounded-[2rem] font-black text-sm uppercase tracking-[0.2em] shadow-[0_10px_40px_rgba(192,38,211,0.3)] hover:scale-[1.02] transition-all active:scale-95 flex items-center justify-center gap-4 cursor-pointer"
                     >
                       <ShoppingBag size={20} /> Buy Now
                     </button>
-                    <button className="flex-1 border-2 border-white/10 px-4 py-4 rounded-4xl font-bold text-white hover:bg-white/5 transition-all cursor-pointer">
-                      Add to Wishlist
+                    <button
+                      type="button"
+                      aria-pressed={wishlist.includes(selectedProduct.id)}
+                      onClick={() => toggleWishlist(selectedProduct.id)}
+                      className="flex-1 border-2 border-white/10 px-4 py-4 rounded-[2rem] font-bold text-white hover:bg-white/5 transition-all cursor-pointer"
+                    >
+                      {wishlist.includes(selectedProduct.id) ? "Remove from Wishlist" : "Add to Wishlist"}
                     </button>
                   </div>
                 </div>
@@ -366,15 +426,20 @@ export default function App() {
 
       {/* Cart Drawer - Mystical Refactor */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-200">
-          <div className="absolute inset-0 bg-[#0a0510]/80 backdrop-blur-xl" onClick={() => setIsCartOpen(false)} />
+        <div className="fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-label="Shopping cart">
+          <button
+            type="button"
+            aria-label="Close shopping cart"
+            className="absolute inset-0 bg-[#0a0510]/80 backdrop-blur-xl cursor-default"
+            onClick={() => setIsCartOpen(false)}
+          />
           <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-[#1e1130] border-l border-white/10 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] flex flex-col animate-in slide-in-from-right duration-500">
             <div className="p-10 border-b border-white/5 flex items-center justify-between">
               <div>
                 <h3 className="text-3xl font-serif font-bold">Your Selection</h3>
                 <p className="text-[10px] text-fuchsia-400 font-black uppercase tracking-[0.3em] mt-2">The Final Manifestation</p>
               </div>
-              <button onClick={() => setIsCartOpen(false)} className="p-4 hover:bg-white/5 rounded-full text-white/50 hover:text-white transition-colors">
+              <button type="button" onClick={() => setIsCartOpen(false)} className="p-4 hover:bg-white/5 rounded-full text-white/50 hover:text-white transition-colors">
                 <X size={32} strokeWidth={1} />
               </button>
             </div>
@@ -390,8 +455,8 @@ export default function App() {
               ) : (
                 cart.map(item => (
                   <div key={item.id} className="flex gap-8 group">
-                    <div className="w-28 h-36 rounded-3xl overflow-hidden bg-white/5 shrink-0 border border-white/10">
-                      <img src={item.image.src} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                    <div className="relative w-28 h-36 rounded-3xl overflow-hidden bg-white/5 shrink-0 border border-white/10">
+                      <img src={item.image} alt={item.name} className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <div className="flex-1 flex flex-col justify-between py-2">
                       <div className="flex justify-between items-start">
@@ -399,13 +464,25 @@ export default function App() {
                           <h4 className="font-bold text-white text-xl">{item.name}</h4>
                           <p className="text-[10px] text-fuchsia-400 font-bold uppercase tracking-widest mt-1">{item.category}</p>
                         </div>
-                        <button onClick={() => removeFromCart(item.id)} className="text-white/20 hover:text-fuchsia-500"><X size={20}/></button>
+                        <button type="button" aria-label={`Remove ${item.name} from cart`} onClick={() => removeFromCart(item.id)} className="text-white/20 hover:text-fuchsia-500"><X size={20}/></button>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center bg-white/5 rounded-xl p-1 border border-white/10">
-                            <button className="p-2 hover:text-fuchsia-400"><Minus size={14}/></button>
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${item.name} quantity`}
+                              onClick={() => updateCartQuantity(item.id, -1)}
+                              className="p-2 hover:text-fuchsia-400 disabled:opacity-30"
+                              disabled={item.qty <= 1}
+                            ><Minus size={14}/></button>
                             <span className="px-4 font-bold">{item.qty}</span>
-                            <button className="p-2 hover:text-fuchsia-400"><Plus size={14}/></button>
+                            <button
+                              type="button"
+                              aria-label={`Increase ${item.name} quantity`}
+                              onClick={() => updateCartQuantity(item.id, 1)}
+                              className="p-2 hover:text-fuchsia-400 disabled:opacity-30"
+                              disabled={item.qty >= item.stock}
+                            ><Plus size={14}/></button>
                         </div>
                         <span className="text-xl font-bold">${item.price * item.qty}</span>
                       </div>
@@ -421,7 +498,7 @@ export default function App() {
                   <span className="text-2xl font-serif">Total Energy</span>
                   <span className="text-3xl font-bold text-fuchsia-400">${cart.reduce((s, i) => s + (i.price * i.qty), 0)}</span>
                 </div>
-                <button className="w-full bg-white text-purple-950 py-6 rounded-4xl font-black text-xs uppercase tracking-[0.3em] shadow-2xl hover:bg-fuchsia-50 transition-colors cursor-pointer">
+                <button className="w-full bg-white text-purple-950 py-6 rounded-[2rem] font-black text-xs uppercase tracking-[0.3em] shadow-2xl hover:bg-fuchsia-50 transition-colors cursor-pointer">
                   Manifest Acquisition
                 </button>
               </div>
