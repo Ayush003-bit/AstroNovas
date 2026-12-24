@@ -279,7 +279,7 @@ export default function App() {
                         <Sparkles size={100} />
                     </div>
                     <p className="text-[10px] font-black uppercase tracking-widest mb-3 text-white/80">Astral Guidance</p>
-                    <p className="text-lg font-serif italic mb-6 leading-tight">Seek the stone that resonates with your frequency."</p>
+                    <p className="text-lg font-serif italic mb-6 leading-tight">Seek the stone that resonates with your frequency</p>
                     <button className="w-full py-4 bg-white text-purple-900 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] transition-transform cursor-pointer">
                         Consult the Mystic
                     </button>
