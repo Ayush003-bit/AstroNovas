@@ -14,11 +14,11 @@
   
   #cloning the code
 
- code:
-  runs-on: ubuntu-latest
+  code:
+    runs-on: ubuntu-latest
 
-  steps:
-    - name: checkout the code
-      uses: actions/checkout@v7
-      run: echo "Cloning code successfully"
+    steps:
+      - name: checkout the code
+        uses: actions/checkout@v7
+        run: echo "Cloning code successfully"
 
