@@ -14,7 +14,7 @@
   
   #cloning the code
 
-  code:
+  astro-pipeline:
     runs-on: ubuntu-latest
 
     steps:
@@ -33,6 +33,19 @@
 
       - name: Run linters
         run: npm run lint
+
+      - name: login on docker
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/astronovas-main:latest
  
  
 
