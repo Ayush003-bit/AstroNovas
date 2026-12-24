@@ -1,15 +1,13 @@
 
   "use client";
 import React, { useState, useMemo } from 'react';
-import { StaticImageData } from 'next/image';
-import Image from 'next/image';
 
 // --- Assets (Keeping your imports) ---
 import Birthstone from "@/public/ProductsImg/Stones/BithStone.png"
-import Navratna from "@/public/ProductsImg/Stones/Navratna.png"
 import Healing from "@/public/ProductsImg/Stones/Healing-crystals.png"
 import Rudraksha from "@/public/ProductsImg/Stones/Rudraksha.png"
 import Gemstone from "@/public/ProductsImg/Stones/Gemstone-rings-pendants.png"
+const Navratna = { src: "/ProductsImg/Stones/Navratna.png" };
 
 import { 
   ShoppingBag, Star, Heart, ChevronRight, ArrowLeft, Check, 
@@ -28,7 +26,7 @@ interface Product {
   reviews: number;
   discount?: string;
   description: string;
-  image: StaticImageData;
+  image: { src: string };
   details: string[];
   stock: number;
   createdAt: string;
@@ -59,8 +57,8 @@ const ProductCard: React.FC<{
       
       {/* Image Section */}
       <div className="relative aspect-[4/5] overflow-hidden cursor-pointer" onClick={() => onView(product)}>
-        <Image 
-          src={product.image} 
+        <img 
+          src={product.image.src} 
           alt={product.name}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
@@ -224,12 +222,12 @@ export default function App() {
                 </div>
 
                 {/* Expert Box */}
-                <div className="relative p-8 rounded-[2.5rem] bg-gradient-to-br from-fuchsia-600 to-purple-800 overflow-hidden group">
+                <div className="relative p-8 rounded-[2.5rem] bg-linear-to-br from-fuchsia-600 to-purple-800 overflow-hidden group">
                     <div className="absolute -right-4 -top-4 opacity-20 group-hover:scale-110 transition-transform">
                         <Sparkles size={100} />
                     </div>
                     <p className="text-[10px] font-black uppercase tracking-widest mb-3 text-white/80">Astral Guidance</p>
-                    <p className="text-lg font-serif italic mb-6 leading-tight">&quot;Seek the stone that resonates with your frequency."</p>
+                    <p className="text-lg font-serif italic mb-6 leading-tight">Seek the stone that resonates with your frequency."</p>
                     <button className="w-full py-4 bg-white text-purple-900 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] transition-transform cursor-pointer">
                         Consult the Mystic
                     </button>
@@ -243,7 +241,7 @@ export default function App() {
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
                   <div>
                     <div className="flex items-center gap-3 text-fuchsia-500 mb-4">
-                      <div className="h-[1px] w-8 bg-fuchsia-500"></div>
+                      <div className="h-px w-8 bg-fuchsia-500"></div>
                       <span className="text-[10px] font-black uppercase tracking-[0.4em]">Celestial Archives</span>
                     </div>
                     <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight">
@@ -252,7 +250,7 @@ export default function App() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center bg-white/5 border border-white/10 rounded-2xl px-5 py-4 min-w-[280px] focus-within:border-fuchsia-500/50 transition-all backdrop-blur-xl">
+                    <div className="flex items-center bg-white/5 border border-white/10 rounded-2xl px-5 py-4 min-w-70 focus-within:border-fuchsia-500/50 transition-all backdrop-blur-xl">
                       <Search size={20} className="text-white" />
                       <input 
                         type="text" placeholder="Search the vault..." 
@@ -351,11 +349,11 @@ export default function App() {
                   <div className="flex flex-col sm:flex-row gap-6">
                     <button 
                       onClick={() => addToCart(selectedProduct)}
-                      className="flex-[2] bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white py-4 px-8 rounded-[2rem] font-black text-sm uppercase tracking-[0.2em] shadow-[0_10px_40px_rgba(192,38,211,0.3)] hover:scale-[1.02] transition-all active:scale-95 flex items-center justify-center gap-4 cursor-pointer"
+                      className="flex-2 bg-linear-to-r from-fuchsia-600 to-purple-600 text-white py-4 px-8 rounded-4xl font-black text-sm uppercase tracking-[0.2em] shadow-[0_10px_40px_rgba(192,38,211,0.3)] hover:scale-[1.02] transition-all active:scale-95 flex items-center justify-center gap-4 cursor-pointer"
                     >
                       <ShoppingBag size={20} /> Buy Now
                     </button>
-                    <button className="flex-1 border-2 border-white/10 px-4 py-4 rounded-[2rem] font-bold text-white hover:bg-white/5 transition-all cursor-pointer">
+                    <button className="flex-1 border-2 border-white/10 px-4 py-4 rounded-4xl font-bold text-white hover:bg-white/5 transition-all cursor-pointer">
                       Add to Wishlist
                     </button>
                   </div>
@@ -368,7 +366,7 @@ export default function App() {
 
       {/* Cart Drawer - Mystical Refactor */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-[200]">
+        <div className="fixed inset-0 z-200">
           <div className="absolute inset-0 bg-[#0a0510]/80 backdrop-blur-xl" onClick={() => setIsCartOpen(false)} />
           <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-[#1e1130] border-l border-white/10 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] flex flex-col animate-in slide-in-from-right duration-500">
             <div className="p-10 border-b border-white/5 flex items-center justify-between">
@@ -423,7 +421,7 @@ export default function App() {
                   <span className="text-2xl font-serif">Total Energy</span>
                   <span className="text-3xl font-bold text-fuchsia-400">${cart.reduce((s, i) => s + (i.price * i.qty), 0)}</span>
                 </div>
-                <button className="w-full bg-white text-purple-950 py-6 rounded-[2rem] font-black text-xs uppercase tracking-[0.3em] shadow-2xl hover:bg-fuchsia-50 transition-colors cursor-pointer">
+                <button className="w-full bg-white text-purple-950 py-6 rounded-4xl font-black text-xs uppercase tracking-[0.3em] shadow-2xl hover:bg-fuchsia-50 transition-colors cursor-pointer">
                   Manifest Acquisition
                 </button>
               </div>
