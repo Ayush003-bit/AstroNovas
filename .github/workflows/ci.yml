@@ -1,0 +1,24 @@
+
+# Goal:- I have to clone, lint and push-build the code on docker and create images on docker hub
+
+ name: AstroCI
+ on:
+  push:
+    branches: [main]
+
+
+ 
+ #Jobs
+ 
+ jobs:
+  
+  #cloning the code
+
+ code:
+  runs-on: ubuntu-latest
+
+  steps:
+    - name: checkout the code
+      uses: actions/checkout@v7
+      run: echo "Cloning code successfully"
+
