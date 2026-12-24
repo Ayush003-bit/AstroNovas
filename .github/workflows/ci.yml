@@ -28,7 +28,7 @@
           cache: 'npm'
           
       - name: Install dependencies
-        run: npm Install
+        run: npm install
 
       - name: Run linters
         run: npm run lint
