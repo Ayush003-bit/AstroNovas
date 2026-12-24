@@ -20,5 +20,5 @@
     steps:
       - name: checkout the code
         uses: actions/checkout@v7
-        run: echo "Cloning code successfully"
+        
 
